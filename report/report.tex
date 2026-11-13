@@ -1,0 +1,294 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{3pt}
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\newcommand{\code}[1]{\texttt{#1}}
+
+% ---------------------------------------------------------------- fill in before submission
+\newcommand{\TeamLine}{Team ID: 18, 28\\[2pt]
+Kalpit (BT2024093) \textbullet{} Cheruku Sri Charan Reddy (BT2024143) \textbullet{}
+Arnav Jain (BT2024233) \textbullet{} D Sree Teja (BT2024160)}
+\newcommand{\RepoLink}{\url{https://github.com/kalpitphogat/NoSQL-Project}}
+% ----------------------------------------------------------------
+\input{tables.tex}
+\newcommand{\CodeMR}{449 lines of Java}
+\newcommand{\CodePig}{119 lines of Pig Latin}
+\newcommand{\CodeHive}{137 lines of HiveQL}
+\newcommand{\CodeMongo}{156 lines of Python holding the aggregation pipelines}
+\newcommand{\ExperimentDiscussion}{%
+\textbf{Batching behaviour.}
+\begin{itemize}
+\item \textbf{Hadoop pipelines pay a fixed price per batch.} A batch of 100{,}000 records
+      costs MapReduce 14.7\,s, Pig 21.5\,s and Hive 32.3\,s; a batch five times larger costs
+      about the same (13.3, 24.3 and 35.8\,s). That time is job submission, container start and client start-up, not
+      data processing. So the total grows with the number of batches: with 35 batches MapReduce
+      spends 514\,s parsing, with 4 batches only 68\,s.
+\item \textbf{MongoDB's batch cost follows the batch size} (1.8\,s for 100{,}000 records, 5.7\,s
+      for 500{,}000, 11.6\,s for 1{,}000{,}000), so its total changes little with the batch size.
+\item \textbf{Query time does not depend on the batch size}, as expected: the queries run once
+      over the same structured data.
+\item \textbf{Hive is the slowest per batch} because every statement starts a new client and
+      metastore session, and its single-pass multi-insert also needs a reduce stage for the
+      batch statistics.
+\item \textbf{Pig is the slowest on Q2}: the two-level grouping, the global \code{ORDER BY}
+      (which adds a sampling job) and the \code{LIMIT} become a chain of MapReduce jobs.
+\item \textbf{MongoDB is 2.4 to 14 times faster than the others} on this single machine. It has
+      no job start-up and the 3.4 million parsed documents fit in memory.
+\end{itemize}}
+
+\begin{document}
+\begin{center}
+{\Large\bfseries Multi-Pipeline ETL and Reporting Framework\\[2pt] for Web Server Log Analytics}\\[4pt]
+DAS 839 NoSQL Systems -- End Semester Project Report\\[2pt]
+\TeamLine\\
+Repository: \RepoLink
+\end{center}
+
+\section{What the tool does}
+One tool runs the same ETL and analytics workload on the NASA HTTP logs (July and August 1995,
+3{,}461{,}613 records) with any one of four execution backends: \textbf{Pig}, \textbf{MapReduce},
+\textbf{MongoDB} or \textbf{Hive}. The user selects the pipeline in a menu or on the command line.
+The tool cuts the raw input into batches, has the selected engine parse every batch and run the
+three mandatory queries, loads the aggregated rows into \textbf{PostgreSQL}, and a separate
+reporting module displays the results with the execution metadata.
+
+All four pipelines produced identical results on the full dataset for every batch size we tried
+(Section~\ref{sec:exp}); they also match an independent plain-Python reference that we wrote only
+for testing.
+
+\section{Architecture}
+\begin{center}
+\begin{tikzpicture}[node distance=4mm and 4mm, every node/.style={font=\footnotesize},
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, minimum height=8mm},
+  eng/.style={box, fill=black!6, minimum width=21mm}, >={Stealth[length=2mm]}]
+\node[box] (ui) {Interface\\menu / CLI};
+\node[box, right=of ui] (ctl) {Controller\\run id, clock};
+\node[box, right=of ctl] (bat) {Batcher\\$N$ raw lines\\per batch};
+\node[eng, right=8mm of bat, yshift=13.5mm] (mr) {MapReduce (Java)};
+\node[eng, below=1mm of mr] (pig) {Pig Latin};
+\node[eng, below=1mm of pig] (hive) {HiveQL};
+\node[eng, below=1mm of hive] (mongo) {MongoDB};
+\node[draw, dashed, fit=(mr)(mongo), inner sep=3pt, label={[font=\scriptsize]above:one backend interface}] (be) {};
+\node[box, right=6mm of be] (load) {Loader\\one\\transaction};
+\node[box, right=of load] (pg) {PostgreSQL};
+\node[box, below=of pg] (rep) {Reporter\\compare};
+\draw[->] (ui) -- (ctl); \draw[->] (ctl) -- (bat); \draw[->] (bat) -- (be);
+\draw[->] (be) -- (load); \draw[->] (load) -- (pg); \draw[->] (pg) -- (rep);
+\end{tikzpicture}
+\end{center}
+
+The controller, batcher, loader and reporter are shared Python code. A backend implements four
+calls: \code{prepare}, \code{process\_batch}, \code{run\_query} and \code{cleanup}. Switching the
+pipeline changes only which backend object the controller drives, so the flow, the parsing rules
+and the result schema cannot drift apart. The Python code never parses, filters or aggregates log
+data; it moves files, starts engine jobs and copies result rows.
+
+\section{Parsing approach}
+The rules are written once (\code{logetl/spec.py}) as two regular expressions, and the controller
+passes the same expressions to every engine. They use only syntax that behaves the same in Java
+regex (MapReduce, Pig, Hive) and PCRE (MongoDB).
+
+\begin{itemize}
+\item \textbf{Line:} \code{host ident user [dd/Mon/yyyy:hh:mm:ss +zzzz] "request" status bytes},
+      matched against the whole line. The request group is greedy, so requests that contain
+      spaces or quotes are still parsed.
+\item \textbf{Malformed:} a line that does not match. It is counted per batch, kept in a side
+      store of the engine and reported. The dataset has exactly one: the last line of the July
+      file is cut off (\code{alyssa.p}).
+\item \textbf{Date and hour:} taken from the timestamp text as logged. No time-zone conversion,
+      because converting \code{-0400} to UTC would move records to another hour and date.
+\item \textbf{Bytes:} \code{-} becomes 0.
+\item \textbf{Request:} \code{METHOD path [HTTP/x.y]}. A missing protocol is NULL (6{,}523
+      records). If the request does not have this form at all (70 records, mostly binary
+      garbage), method and protocol are NULL and the whole string is the resource path. These
+      records are well-formed log lines, so they are not counted as malformed.
+\item \textbf{Extracted fields:} host, timestamp, log\_date, log\_hour, http\_method,
+      resource\_path, protocol\_version, status\_code, bytes\_transferred.
+\end{itemize}
+
+\textbf{Dirty bytes.} 18 lines contain non-ASCII bytes, 7 contain the byte \code{0x01} and one
+resource path contains a tab. Delimiter-based storage would silently corrupt these records, so:
+MapReduce and Pig write the resource path as the last field and read it back as ``everything after
+the 8th tab''; Hive reads raw lines through a \code{RegexSerDe} table with the pattern \code{(.*)}
+and stores parsed records as ORC; MongoDB stores each line as one string.
+
+\section{ETL workflow and batching}
+\begin{enumerate}
+\item The clock starts. The batcher reads the two files as one stream and writes every $N$ lines,
+      byte for byte, to a batch file. $N$ is the batch size in input records. Batch IDs start at 1;
+      the final, smaller batch is a normal batch; a batch can span the file boundary.
+\item \textbf{Per batch (extract and transform):} the engine ingests the raw batch and parses it
+      into its structured store, tagged with the batch ID. It returns the number of malformed
+      records; the engine's own record count must equal the batch size, otherwise the run fails.
+\item \textbf{After the last batch (aggregate):} the engine runs Q1, Q2 and Q3 over the structured
+      store.
+\item \textbf{Load:} the loader writes batches, query statistics and result rows to PostgreSQL in
+      one transaction. The clock stops after the commit.
+\end{enumerate}
+
+The queries run once, after all batches, because Q2 (global top 20, distinct hosts) and Q3
+(distinct error hosts) cannot be built from per-batch results: distinct counts do not add up
+across batches. Result rows therefore carry the ID of the last batch they include, and the
+\code{batches} table holds one row per batch with its size, malformed count and time.
+Average batch size is total records divided by the number of non-empty batches.
+
+\section{Query implementation}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{Q1 daily traffic} & \textbf{Q2 top 20 resources} & \textbf{Q3 hourly errors}\\
+\midrule
+MapReduce & one job, key (date, status), combiner
+          & job 1: key (path, host), secondary sort, reducer counts host changes and keeps a local top 20; job 2: single reducer merges to the global top 20
+          & one job, key (date, hour, error host), secondary sort, reducer counts host changes\\
+Pig & \code{GROUP BY}, \code{COUNT\_STAR}, \code{SUM}
+    & two-level \code{GROUP}, then \code{ORDER} and \code{LIMIT 20}
+    & two-level \code{GROUP}\\
+Hive & \code{GROUP BY}
+     & two nested \code{GROUP BY}, \code{ORDER BY}, \code{LIMIT 20}
+     & two nested \code{GROUP BY}\\
+MongoDB & \code{\$group}
+        & two \code{\$group} stages, \code{\$sort}, \code{\$limit}
+        & two \code{\$group} stages\\
+\bottomrule
+\end{tabularx}
+
+Points that keep the four implementations equivalent:
+\begin{itemize}
+\item \textbf{Distinct hosts are exact} everywhere, computed with the same two-level logic:
+      first one row per (group, host), then count rows per group. No approximate functions.
+\item \textbf{Q3 keeps hours with zero errors.} Errors are counted with a condition inside the
+      aggregation, not by filtering first.
+\item \textbf{Error rate} is errors/total rounded half-up to 6 decimals, computed with integer
+      arithmetic (\code{(2000000*e + t) div (2*t)}, then divided by $10^6$). The engines round
+      floating-point numbers differently, so this is the only way to get identical values.
+\item \textbf{Top 20 ties} are broken by resource path in ascending binary order.
+\end{itemize}
+
+\section{Relational schema (PostgreSQL)}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Table} & \textbf{Columns}\\
+\midrule
+\code{runs} & run\_id, pipeline\_name, batch\_size, input\_files, status, started\_at, finished\_at, runtime\_seconds, total\_records, malformed\_records, num\_batches, avg\_batch\_size\\
+\code{batches} & run\_id, batch\_id, pipeline\_name, records\_in\_batch, malformed\_records, seconds, executed\_at\\
+\code{query\_runs} & run\_id, query\_name, pipeline\_name, runtime\_seconds, row\_count, executed\_at\\
+\code{q1\_daily\_traffic} & \emph{meta}, log\_date, status\_code, request\_count, total\_bytes\\
+\code{q2\_top\_resources} & \emph{meta}, resource\_path, request\_count, total\_bytes, distinct\_host\_count\\
+\code{q3\_hourly\_errors} & \emph{meta}, log\_date, log\_hour, error\_request\_count, total\_request\_count, error\_rate, distinct\_error\_hosts\\
+\bottomrule
+\end{tabularx}
+
+\emph{meta} = run\_id, pipeline\_name, batch\_id, executed\_at on every result row. The schema is
+in \code{sql/schema.sql}, the loader in \code{logetl/db.py}. The reporting module
+(\code{logetl/report.py}) reads only these tables and shows the pipeline, query name, runtime,
+batch IDs, batch size, average batch size and malformed count with the results.
+
+\section{Pipeline-specific decisions}
+\begin{itemize}
+\item \textbf{MapReduce.} A map-only job parses each batch; malformed lines go to a side output
+      and a counter. Distinct counts use secondary sort (composite key, custom partitioner,
+      sort and grouping comparators), so no host set is ever held in memory.
+\item \textbf{Pig.} \code{REGEX\_EXTRACT\_ALL} returns null for a non-matching line, and
+      \code{SPLIT} routes those lines to the malformed store. Scripts run in MapReduce mode on YARN.
+\item \textbf{Hive.} Raw lines are an external table partitioned by batch. One multi-insert
+      statement per batch fills the parsed, malformed and statistics tables in a single pass.
+      The execution engine is MapReduce, and answering from stored statistics is switched off.
+\item \textbf{MongoDB.} Raw lines are inserted as they are; parsing happens inside the server
+      with \code{\$regexFind} and \code{\$merge}. Parsing in the client would have been
+      preprocessing outside the pipeline. \code{allowDiskUse} is on, and the two-stage
+      \code{\$group} avoids building large host arrays in one document.
+\end{itemize}
+
+\section{Experiments}\label{sec:exp}
+Setup: one machine (24 cores, 62 GB RAM, RHEL 8.10), Hadoop 3.3.6 in pseudo-distributed mode,
+Pig 0.18.0, Hive 3.1.3, MongoDB 7.0.14, PostgreSQL 16. Each experiment uses the same batch size
+for all four pipelines. Each configuration was run once.
+
+\begin{center}
+\begin{tabular}{rrrrrrr}
+\toprule
+ & & & \multicolumn{4}{c}{\textbf{Total runtime (s)}}\\
+\cmidrule(l){4-7}
+\textbf{Batch size} & \textbf{Batches} & \textbf{Avg batch size} & MongoDB & MapReduce & Pig & Hive\\
+\midrule
+\RuntimeRows
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tabular}{rlrrrrrrr}
+\toprule
+\textbf{Batch size} & \textbf{Pipeline} & \textbf{Run} & \textbf{Parse all} & \textbf{Per batch} & \textbf{Q1} & \textbf{Q2} & \textbf{Q3} & \textbf{Total}\\
+\midrule
+\PhaseRows
+\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize All times in seconds. ``Parse all'' is the sum over batches of ingest plus parse.}
+\end{center}
+
+\ExperimentDiscussion
+
+\textbf{Correctness.} For every batch size, the \code{compare} command found zero differing rows
+between the pipelines for Q1 (295 rows), Q2 (20 rows) and Q3 (1{,}369 rows), and the same record
+and malformed counts (3{,}461{,}613 and 1). Every run also matches the Python reference.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Resource path (top 10 of 20)} & \textbf{Requests} & \textbf{Bytes} & \textbf{Distinct hosts}\\
+\midrule
+\TopRows
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Comparison of the four pipelines}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{MapReduce} & \textbf{Pig} & \textbf{Hive} & \textbf{MongoDB}\\
+\midrule
+Correctness & Identical results. Full control over bytes and delimiters.
+            & Identical results. Needed care with tabs inside paths.
+            & Identical results. Needed RegexSerDe and ORC to survive control bytes.
+            & Identical results. Needed care with date handling and rounding.\\
+Runtime & Fastest Hadoop pipeline; cost is job start-up.
+        & Slowest queries; Q2 becomes several chained jobs.
+        & Slowest per batch; each statement starts a client and a job.
+        & Fastest by a wide margin on one node; no job start-up.\\
+Code size & \CodeMR & \CodePig & \CodeHive & \CodeMongo\\
+Difficulty & Highest: secondary sort, comparators, two-job top 20.
+           & Low to medium: concise, but error messages are hard to read.
+           & Lowest for the queries (plain SQL); table setup needs care.
+           & Medium: pipelines are verbose JSON, regex captures are positional.\\
+Suitability for semi-structured logs
+           & Good for odd formats, but too much code for routine analytics.
+           & Good: schema on read and regex functions fit raw text.
+           & Good once the data is parsed; best for repeated SQL reporting.
+           & Good for flexible documents and fast interactive queries; data must fit one server or be sharded.\\
+\bottomrule
+\end{tabularx}
+
+\section{Design decisions and limitations}
+\begin{itemize}
+\item Queries run once after the last batch, not per batch (reason in Section~4).
+\item The batcher adds a newline to the truncated last line of the July file so that it stays a
+      separate record. No other byte of the input is changed.
+\item MongoDB receives each line decoded as Latin-1 (one character per byte); the Hadoop engines
+      decode as UTF-8. This affects only how 18 garbage paths are represented, not any result.
+\item The data contains no carriage returns, so all engines agree that a record ends at a newline.
+\item Runtimes come from a single node. On a real cluster the Hadoop pipelines would scale out;
+      MongoDB would need sharding.
+\end{itemize}
+\end{document}

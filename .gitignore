@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+pipelines/mapreduce/build/
+derby.log
+metastore_db/
+*.log
+pig_*.log
+
+# LaTeX build files
+report/*.aux
+report/*.fls
+report/*.fdb_latexmk
+report/*.out
+report/*.synctex.gz

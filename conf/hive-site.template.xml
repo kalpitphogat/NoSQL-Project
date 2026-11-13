@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!-- Template: scripts/start_services.sh fills in the @...@ values and writes hive-site.xml -->
+<configuration>
+  <property><name>javax.jdo.option.ConnectionURL</name>
+            <value>jdbc:derby:;databaseName=@ET_HOME@/hive/metastore_db;create=true</value></property>
+  <property><name>hive.metastore.warehouse.dir</name><value>@ET_HDFS_BASE@/hive/warehouse</value></property>
+  <property><name>hive.exec.scratchdir</name><value>@ET_HDFS_BASE@/hive/scratch</value></property>
+  <property><name>hive.exec.local.scratchdir</name><value>@ET_HOME@/tmp/hive</value></property>
+  <property><name>hive.downloaded.resources.dir</name><value>@ET_HOME@/tmp/hive/resources</value></property>
+  <property><name>hive.querylog.location</name><value>@ET_HOME@/tmp/hive/querylog</value></property>
+
+  <!-- the work must really run as MapReduce jobs on YARN -->
+  <property><name>hive.execution.engine</name><value>mr</value></property>
+  <property><name>hive.exec.mode.local.auto</name><value>false</value></property>
+  <property><name>hive.fetch.task.conversion</name><value>none</value></property>
+
+  <!-- answers are always computed from the data, never from stored statistics -->
+  <property><name>hive.compute.query.using.stats</name><value>false</value></property>
+  <property><name>hive.stats.autogather</name><value>false</value></property>
+
+  <property><name>hive.metastore.schema.verification</name><value>false</value></property>
+  <property><name>hive.cli.print.current.db</name><value>false</value></property>
+</configuration>
