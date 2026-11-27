@@ -31,7 +31,7 @@ g = FOREACH f GENERATE
         hh, mi, ss, request,
         REGEX_EXTRACT_ALL(request, '@REQ_RE_FULL@') AS r,
         (int)status AS status_code,
-        (bytes_s == '-' ? 0L : (long)bytes_s) AS bytes_transferred;
+        ((bytes_s IS NULL OR bytes_s == '' OR bytes_s == '-') ? 0L : (long)bytes_s) AS bytes_transferred;
 
 parsed = FOREACH g GENERATE
         host,

@@ -44,7 +44,7 @@ INSERT OVERWRITE TABLE parsed_logs PARTITION (batch_id=@BATCH_ID@)
                      AND regexp_extract(request, '@REQ_RE_ANCHORED@', 3) <> ''
                 THEN regexp_extract(request, '@REQ_RE_ANCHORED@', 3) END,
            CAST(status AS INT),
-           CASE WHEN bytes_s = '-' THEN CAST(0 AS BIGINT) ELSE CAST(bytes_s AS BIGINT) END
+           CASE WHEN bytes_s IS NULL OR bytes_s = '' OR bytes_s = '-' THEN CAST(0 AS BIGINT) ELSE CAST(bytes_s AS BIGINT) END
     WHERE ok
 INSERT OVERWRITE TABLE malformed_logs PARTITION (batch_id=@BATCH_ID@)
     SELECT line WHERE NOT ok

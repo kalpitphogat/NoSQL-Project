@@ -44,8 +44,10 @@ public final class LogParser {
         String timestamp = logDate + " " + m.group(7) + ":" + m.group(8) + ":" + m.group(9);
         int logHour = Integer.parseInt(m.group(7));
         String request = m.group(11);
-        int status = Integer.parseInt(m.group(12));
-        long bytes = "-".equals(m.group(13)) ? 0L : Long.parseLong(m.group(13));
+        int status = Integer.parseInt(m.group(12));        // exactly three digits
+        // bytes: '-' or missing means 0 (the expression allows at most 18 digits, so no overflow)
+        String b = m.group(13);
+        long bytes = (b == null || b.isEmpty() || b.equals("-")) ? 0L : Long.parseLong(b);
 
         String method = null, path = request, protocol = null;
         Matcher r = requestPattern.matcher(request);

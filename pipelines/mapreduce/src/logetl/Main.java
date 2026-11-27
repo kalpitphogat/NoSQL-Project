@@ -89,6 +89,23 @@ public class Main extends Configured implements Tool {
         }
     }
 
+    /** Binary order of the UTF-8 bytes = order of the code points (String.compareTo would put
+     *  supplementary characters before U+E000..U+FFFF). */
+    static int compareCodePoints(String a, String b) {
+        int n = Math.min(a.length(), b.length());
+        for (int i = 0; i < n; i++) {
+            char x = a.charAt(i), y = b.charAt(i);
+            if (x != y) {
+                if (x >= 0xD800 && y >= 0xD800) {
+                    x += x >= 0xE000 ? -0x800 : 0x2000;
+                    y += y >= 0xE000 ? -0x800 : 0x2000;
+                }
+                return x - y;
+            }
+        }
+        return a.length() - b.length();
+    }
+
     static String prefix(String key) {
         return key.substring(0, key.lastIndexOf(SEP));
     }
@@ -171,7 +188,7 @@ public class Main extends Configured implements Tool {
             if (count != o.count) {
                 return count > o.count ? -1 : 1;
             }
-            return path.compareTo(o.path);
+            return compareCodePoints(path, o.path);
         }
 
         @Override

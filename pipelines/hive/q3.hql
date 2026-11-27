@@ -17,7 +17,7 @@ FROM (
         -- level 1: one row per (log_date, log_hour, host)
         SELECT log_date, log_hour, host, count(*) AS total,
                sum(CASE WHEN status_code >= @ERROR_MIN@ AND status_code <= @ERROR_MAX@ THEN 1 ELSE 0 END) AS errors
-        FROM parsed_logs
+        FROM parsed_logs @FILTER@
         GROUP BY log_date, log_hour, host
     ) h
     GROUP BY log_date, log_hour

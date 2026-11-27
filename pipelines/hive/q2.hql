@@ -11,7 +11,7 @@ FROM (
     FROM (
         -- level 1: one row per (resource_path, host)
         SELECT resource_path, host, count(*) AS c, sum(bytes_transferred) AS b
-        FROM parsed_logs
+        FROM parsed_logs @FILTER@
         GROUP BY resource_path, host
     ) ph
     GROUP BY resource_path
