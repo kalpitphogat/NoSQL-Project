@@ -1,0 +1,87 @@
+##### compare --experiment-id warm_final --repeat-no 1 --batch-size 500000
+
+=== Compared runs ===
++------------+----------+--------+----------+--------------+-----------+------------------+-----------+-------------+-------------+-----------+----------------+--------+--------+--------+
+| pipeline   |   run_id | mode   | status   |   batch_size |   batches |   avg_batch_size |   records |   malformed |   runtime_s |   parse_s |   parser_calls |   q1_s |   q2_s |   q3_s |
+|------------+----------+--------+----------+--------------+-----------+------------------+-----------+-------------+-------------+-----------+----------------+--------+--------+--------|
+| mongodb    |       87 | warm   | success  |       500000 |         7 |        494516.14 |   3461613 |           1 |       12.05 |      0.00 |              0 |   0.92 |   9.65 |   1.45 |
+| mapreduce  |       71 | warm   | success  |       500000 |         7 |        494516.14 |   3461613 |           1 |       73.48 |      0.00 |              0 |  19.40 |  33.55 |  20.49 |
+| hive       |       79 | warm   | success  |       500000 |         7 |        494516.14 |   3461613 |           1 |       83.43 |      0.00 |              0 |  20.20 |  41.90 |  21.29 |
+| pig        |       75 | warm   | success  |       500000 |         7 |        494516.14 |   3461613 |           1 |      145.06 |      0.00 |              0 |  18.59 |  87.19 |  39.25 |
++------------+----------+--------+----------+--------------+-----------+------------------+-----------+-------------+-------------+-----------+----------------+--------+--------+--------+
+
+=== Result equivalence (row-by-row, all output columns, scope global) ===
++---------+---------------+--------------------+--------+------------------+-----------+
+| query   | reference     | compared with      |   rows |   differing rows | verdict   |
+|---------+---------------+--------------------+--------+------------------+-----------|
+| q1      | hive (run 79) | mapreduce (run 71) |    295 |                0 | IDENTICAL |
+| q1      | hive (run 79) | mongodb (run 87)   |    295 |                0 | IDENTICAL |
+| q1      | hive (run 79) | pig (run 75)       |    295 |                0 | IDENTICAL |
+| q2      | hive (run 79) | mapreduce (run 71) |     20 |                0 | IDENTICAL |
+| q2      | hive (run 79) | mongodb (run 87)   |     20 |                0 | IDENTICAL |
+| q2      | hive (run 79) | pig (run 75)       |     20 |                0 | IDENTICAL |
+| q3      | hive (run 79) | mapreduce (run 71) |   1369 |                0 | IDENTICAL |
+| q3      | hive (run 79) | mongodb (run 87)   |   1369 |                0 | IDENTICAL |
+| q3      | hive (run 79) | pig (run 75)       |   1369 |                0 | IDENTICAL |
++---------+---------------+--------------------+--------+------------------+-----------+
+
+all selected runs agree: identical results and counts
+##### exit=0
+##### compare --experiment-id warm_final --repeat-no 2 --batch-size 500000
+
+=== Compared runs ===
++------------+----------+--------+----------+--------------+-----------+------------------+-----------+-------------+-------------+-----------+----------------+--------+--------+--------+
+| pipeline   |   run_id | mode   | status   |   batch_size |   batches |   avg_batch_size |   records |   malformed |   runtime_s |   parse_s |   parser_calls |   q1_s |   q2_s |   q3_s |
+|------------+----------+--------+----------+--------------+-----------+------------------+-----------+-------------+-------------+-----------+----------------+--------+--------+--------|
+| mongodb    |       88 | warm   | success  |       500000 |         7 |        494516.14 |   3461613 |           1 |       12.03 |      0.00 |              0 |   0.92 |   9.60 |   1.48 |
+| mapreduce  |       72 | warm   | success  |       500000 |         7 |        494516.14 |   3461613 |           1 |       67.68 |      0.00 |              0 |  16.40 |  30.76 |  20.44 |
+| hive       |       80 | warm   | success  |       500000 |         7 |        494516.14 |   3461613 |           1 |       84.33 |      0.00 |              0 |  20.25 |  41.70 |  22.34 |
+| pig        |       76 | warm   | success  |       500000 |         7 |        494516.14 |   3461613 |           1 |      152.50 |      0.00 |              0 |  18.57 |  94.06 |  39.84 |
++------------+----------+--------+----------+--------------+-----------+------------------+-----------+-------------+-------------+-----------+----------------+--------+--------+--------+
+
+=== Result equivalence (row-by-row, all output columns, scope global) ===
++---------+---------------+--------------------+--------+------------------+-----------+
+| query   | reference     | compared with      |   rows |   differing rows | verdict   |
+|---------+---------------+--------------------+--------+------------------+-----------|
+| q1      | hive (run 80) | mapreduce (run 72) |    295 |                0 | IDENTICAL |
+| q1      | hive (run 80) | mongodb (run 88)   |    295 |                0 | IDENTICAL |
+| q1      | hive (run 80) | pig (run 76)       |    295 |                0 | IDENTICAL |
+| q2      | hive (run 80) | mapreduce (run 72) |     20 |                0 | IDENTICAL |
+| q2      | hive (run 80) | mongodb (run 88)   |     20 |                0 | IDENTICAL |
+| q2      | hive (run 80) | pig (run 76)       |     20 |                0 | IDENTICAL |
+| q3      | hive (run 80) | mapreduce (run 72) |   1369 |                0 | IDENTICAL |
+| q3      | hive (run 80) | mongodb (run 88)   |   1369 |                0 | IDENTICAL |
+| q3      | hive (run 80) | pig (run 76)       |   1369 |                0 | IDENTICAL |
++---------+---------------+--------------------+--------+------------------+-----------+
+
+all selected runs agree: identical results and counts
+##### exit=0
+##### compare --experiment-id warm_final --repeat-no 3 --batch-size 500000
+
+=== Compared runs ===
++------------+----------+--------+----------+--------------+-----------+------------------+-----------+-------------+-------------+-----------+----------------+--------+--------+--------+
+| pipeline   |   run_id | mode   | status   |   batch_size |   batches |   avg_batch_size |   records |   malformed |   runtime_s |   parse_s |   parser_calls |   q1_s |   q2_s |   q3_s |
+|------------+----------+--------+----------+--------------+-----------+------------------+-----------+-------------+-------------+-----------+----------------+--------+--------+--------|
+| mongodb    |       89 | warm   | success  |       500000 |         7 |        494516.14 |   3461613 |           1 |       11.73 |      0.00 |              0 |   0.85 |   9.38 |   1.46 |
+| mapreduce  |       73 | warm   | success  |       500000 |         7 |        494516.14 |   3461613 |           1 |       67.44 |      0.00 |              0 |  16.40 |  30.54 |  20.46 |
+| hive       |       81 | warm   | success  |       500000 |         7 |        494516.14 |   3461613 |           1 |       86.42 |      0.00 |              0 |  21.71 |  42.27 |  22.39 |
+| pig        |       77 | warm   | success  |       500000 |         7 |        494516.14 |   3461613 |           1 |      151.85 |      0.00 |              0 |  18.59 |  93.89 |  39.33 |
++------------+----------+--------+----------+--------------+-----------+------------------+-----------+-------------+-------------+-----------+----------------+--------+--------+--------+
+
+=== Result equivalence (row-by-row, all output columns, scope global) ===
++---------+---------------+--------------------+--------+------------------+-----------+
+| query   | reference     | compared with      |   rows |   differing rows | verdict   |
+|---------+---------------+--------------------+--------+------------------+-----------|
+| q1      | hive (run 81) | mapreduce (run 73) |    295 |                0 | IDENTICAL |
+| q1      | hive (run 81) | mongodb (run 89)   |    295 |                0 | IDENTICAL |
+| q1      | hive (run 81) | pig (run 77)       |    295 |                0 | IDENTICAL |
+| q2      | hive (run 81) | mapreduce (run 73) |     20 |                0 | IDENTICAL |
+| q2      | hive (run 81) | mongodb (run 89)   |     20 |                0 | IDENTICAL |
+| q2      | hive (run 81) | pig (run 77)       |     20 |                0 | IDENTICAL |
+| q3      | hive (run 81) | mapreduce (run 73) |   1369 |                0 | IDENTICAL |
+| q3      | hive (run 81) | mongodb (run 89)   |   1369 |                0 | IDENTICAL |
+| q3      | hive (run 81) | pig (run 77)       |   1369 |                0 | IDENTICAL |
++---------+---------------+--------------------+--------+------------------+-----------+
+
+all selected runs agree: identical results and counts
+##### exit=0

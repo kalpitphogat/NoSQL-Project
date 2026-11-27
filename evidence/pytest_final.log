@@ -1,0 +1,478 @@
+........................................................................ [ 18%]
+........................................................................ [ 36%]
+........................................................................ [ 54%]
+........................................................................ [ 72%]
+........................................................................ [ 90%]
+.....................................                                    [100%]
+==================================== PASSES ====================================
+______________________________ test_engines_agree ______________________________
+----------------------------- Captured stdout call -----------------------------
+
+=== Compared runs ===
++------------+----------+--------+----------+--------------+-----------+------------------+-----------+-------------+-------------+-----------+----------------+--------+--------+--------+
+| pipeline   |   run_id | mode   | status   |   batch_size |   batches |   avg_batch_size |   records |   malformed |   runtime_s |   parse_s |   parser_calls |   q1_s |   q2_s |   q3_s |
+|------------+----------+--------+----------+--------------+-----------+------------------+-----------+-------------+-------------+-----------+----------------+--------+--------+--------|
+| mongodb    |   900792 | cold   | success  |           50 |         3 |            39.67 |       119 |          34 |        0.18 |      0.00 |            119 |   0.01 |   0.01 |   0.01 |
+| mapreduce  |   900798 | cold   | success  |           50 |         3 |            39.67 |       119 |          34 |      282.76 |     27.43 |            119 |  15.94 |  28.65 |  16.52 |
+| hive       |   900796 | cold   | success  |           50 |         3 |            39.67 |       119 |          34 |      373.97 |     62.12 |            119 |  21.51 |  32.96 |  20.88 |
+| pig        |   900794 | cold   | success  |           50 |         3 |            39.67 |       119 |          34 |      610.81 |     53.32 |            119 |  18.73 |  86.05 |  34.40 |
++------------+----------+--------+----------+--------------+-----------+------------------+-----------+-------------+-------------+-----------+----------------+--------+--------+--------+
+
+=== Result equivalence (row-by-row, all output columns, scope global) ===
++---------+-------------------+------------------------+--------+------------------+-----------+
+| query   | reference         | compared with          |   rows |   differing rows | verdict   |
+|---------+-------------------+------------------------+--------+------------------+-----------|
+| q1      | hive (run 900796) | mapreduce (run 900798) |     18 |                0 | IDENTICAL |
+| q1      | hive (run 900796) | mongodb (run 900792)   |     18 |                0 | IDENTICAL |
+| q1      | hive (run 900796) | pig (run 900794)       |     18 |                0 | IDENTICAL |
+| q2      | hive (run 900796) | mapreduce (run 900798) |     20 |                0 | IDENTICAL |
+| q2      | hive (run 900796) | mongodb (run 900792)   |     20 |                0 | IDENTICAL |
+| q2      | hive (run 900796) | pig (run 900794)       |     20 |                0 | IDENTICAL |
+| q3      | hive (run 900796) | mapreduce (run 900798) |      8 |                0 | IDENTICAL |
+| q3      | hive (run 900796) | mongodb (run 900792)   |      8 |                0 | IDENTICAL |
+| q3      | hive (run 900796) | pig (run 900794)       |      8 |                0 | IDENTICAL |
++---------+-------------------+------------------------+--------+------------------+-----------+
+
+all selected runs agree: identical results and counts
+
+=== Compared runs ===
++------------+----------+--------+----------+--------------+-----------+------------------+-----------+-------------+-------------+-----------+----------------+--------+--------+--------+
+| pipeline   |   run_id | mode   | status   |   batch_size |   batches |   avg_batch_size |   records |   malformed |   runtime_s |   parse_s |   parser_calls |   q1_s |   q2_s |   q3_s |
+|------------+----------+--------+----------+--------------+-----------+------------------+-----------+-------------+-------------+-----------+----------------+--------+--------+--------|
+| mongodb    |   900793 | warm   | success  |           50 |         3 |            39.67 |       119 |          34 |        0.14 |      0.00 |              0 |   0.01 |   0.01 |   0.01 |
+| mapreduce  |   900799 | warm   | success  |           50 |         3 |            39.67 |       119 |          34 |      248.62 |      0.00 |              0 |  15.49 |  27.69 |  15.54 |
+| hive       |   900797 | warm   | success  |           50 |         3 |            39.67 |       119 |          34 |      302.50 |      0.00 |              0 |  21.34 |  32.97 |  20.94 |
+| pig        |   900795 | warm   | success  |           50 |         3 |            39.67 |       119 |          34 |      545.68 |      0.00 |              0 |  18.73 |  81.38 |  34.38 |
++------------+----------+--------+----------+--------------+-----------+------------------+-----------+-------------+-------------+-----------+----------------+--------+--------+--------+
+
+=== Result equivalence (row-by-row, all output columns, scope global) ===
++---------+-------------------+------------------------+--------+------------------+-----------+
+| query   | reference         | compared with          |   rows |   differing rows | verdict   |
+|---------+-------------------+------------------------+--------+------------------+-----------|
+| q1      | hive (run 900797) | mapreduce (run 900799) |     18 |                0 | IDENTICAL |
+| q1      | hive (run 900797) | mongodb (run 900793)   |     18 |                0 | IDENTICAL |
+| q1      | hive (run 900797) | pig (run 900795)       |     18 |                0 | IDENTICAL |
+| q2      | hive (run 900797) | mapreduce (run 900799) |     20 |                0 | IDENTICAL |
+| q2      | hive (run 900797) | mongodb (run 900793)   |     20 |                0 | IDENTICAL |
+| q2      | hive (run 900797) | pig (run 900795)       |     20 |                0 | IDENTICAL |
+| q3      | hive (run 900797) | mapreduce (run 900799) |      8 |                0 | IDENTICAL |
+| q3      | hive (run 900797) | mongodb (run 900793)   |      8 |                0 | IDENTICAL |
+| q3      | hive (run 900797) | pig (run 900795)       |      8 |                0 | IDENTICAL |
++---------+-------------------+------------------------+--------+------------------+-----------+
+
+all selected runs agree: identical results and counts
+__________________ test_cli_rejects_unknown_pipeline_and_mode __________________
+----------------------------- Captured stderr call -----------------------------
+usage: logetl run [-h] --pipeline {pig,mapreduce,mongodb,hive}
+                  [--batch-size BATCH_SIZE] [--input INPUT [INPUT ...]]
+                  [--keep] [--mode {cold,warm}] [--scope {global,both}]
+                  [--save-snapshot] [--refresh]
+                  [--experiment-id EXPERIMENT_ID] [--repeat-no REPEAT_NO]
+                  [--dry-run] [--report]
+logetl run: error: argument --pipeline/-p: invalid choice: 'spark' (choose from 'pig', 'mapreduce', 'mongodb', 'hive')
+usage: logetl run [-h] --pipeline {pig,mapreduce,mongodb,hive}
+                  [--batch-size BATCH_SIZE] [--input INPUT [INPUT ...]]
+                  [--keep] [--mode {cold,warm}] [--scope {global,both}]
+                  [--save-snapshot] [--refresh]
+                  [--experiment-id EXPERIMENT_ID] [--repeat-no REPEAT_NO]
+                  [--dry-run] [--report]
+logetl run: error: argument --mode: invalid choice: 'hot' (choose from 'cold', 'warm')
+=========================== short test summary info ============================
+PASSED tests/test_batcher.py::test_sequential_batches_cover_the_input_exactly
+PASSED tests/test_batcher.py::test_batch_size_one
+PASSED tests/test_batcher.py::test_batch_larger_than_input
+PASSED tests/test_batcher.py::test_batch_crosses_files
+PASSED tests/test_batcher.py::test_unterminated_last_line_never_continues_into_next_file
+PASSED tests/test_batcher.py::test_unterminated_line_is_its_own_record
+PASSED tests/test_batcher.py::test_cr_and_crlf_are_data
+PASSED tests/test_batcher.py::test_bytes_are_not_decoded_or_cleaned
+PASSED tests/test_batcher.py::test_empty_file_gives_no_batch
+PASSED tests/test_batcher.py::test_empty_file_between_files
+PASSED tests/test_batcher.py::test_blank_lines_count_as_records
+PASSED tests/test_batcher.py::test_invalid_batch_size[0]
+PASSED tests/test_batcher.py::test_invalid_batch_size[-1]
+PASSED tests/test_batcher.py::test_invalid_batch_size[-100]
+PASSED tests/test_batcher.py::test_piece_byte_counts_and_line_numbers
+PASSED tests/test_batcher.py::test_manifest_counts_records_and_hash
+PASSED tests/test_batcher.py::test_manifest_matches_batches
+PASSED tests/test_checks.py::test_consistent_results_pass
+PASSED tests/test_checks.py::test_q1_total_must_equal_valid
+PASSED tests/test_checks.py::test_q3_total_must_equal_valid
+PASSED tests/test_checks.py::test_q3_errors_must_equal_q1_error_statuses
+PASSED tests/test_checks.py::test_error_hosts_cannot_exceed_error_requests
+PASSED tests/test_checks.py::test_more_than_20_resources_fail
+PASSED tests/test_checks.py::test_q2_order_is_checked
+PASSED tests/test_checks.py::test_q2_tie_order_is_checked_by_bytes
+PASSED tests/test_checks.py::test_q2_cannot_exceed_valid
+PASSED tests/test_checks.py::test_label_in_message
+PASSED tests/test_compare_select.py::test_experiment_select_filters_batch_size
+PASSED tests/test_compare_select.py::test_experiment_select_flags_ambiguous_runs
+PASSED tests/test_compare_select.py::test_run_checks_pass_for_matching_runs
+PASSED tests/test_compare_select.py::test_run_checks_flag_mixed_modes
+PASSED tests/test_compare_select.py::test_run_checks_flag_parser_versions
+PASSED tests/test_db.py::test_schema_can_be_applied_twice
+PASSED tests/test_db.py::test_expected_tables_exist
+PASSED tests/test_db.py::test_run_columns_for_timing_and_metadata
+PASSED tests/test_db.py::test_manifest_is_idempotent
+PASSED tests/test_db.py::test_manifest_changes_with_content_size_or_name
+PASSED tests/test_db.py::test_snapshot_key_is_stable_and_sensitive
+PASSED tests/test_db.py::test_runs_reject_bad_rows[pipeline]
+PASSED tests/test_db.py::test_runs_reject_bad_rows[batch_size_0]
+PASSED tests/test_db.py::test_runs_reject_bad_rows[batch_size_negative]
+PASSED tests/test_db.py::test_runs_reject_bad_rows[status]
+PASSED tests/test_db.py::test_runs_reject_bad_rows[mode]
+PASSED tests/test_db.py::test_runs_reject_bad_rows[scope]
+PASSED tests/test_db.py::test_runs_reject_bad_rows[malformed_over_total]
+PASSED tests/test_db.py::test_runs_reject_bad_rows[negative_malformed]
+PASSED tests/test_db.py::test_runs_reject_bad_rows[valid_mismatch]
+PASSED tests/test_db.py::test_batches_reject_empty_batch_and_negative_malformed
+PASSED tests/test_db.py::test_result_row_needs_its_batch
+PASSED tests/test_db.py::test_result_tables_reject_bad_rows[hour_24]
+PASSED tests/test_db.py::test_result_tables_reject_bad_rows[errors_over_total]
+PASSED tests/test_db.py::test_result_tables_reject_bad_rows[rate_over_1]
+PASSED tests/test_db.py::test_result_tables_reject_bad_rows[hosts_over_errors]
+PASSED tests/test_db.py::test_result_tables_reject_bad_rows[q1_zero_count]
+PASSED tests/test_db.py::test_result_tables_reject_bad_rows[q1_negative_bytes]
+PASSED tests/test_db.py::test_result_tables_reject_bad_rows[bad_scope]
+PASSED tests/test_db.py::test_result_tables_reject_bad_rows[q2_hosts_over_requests]
+PASSED tests/test_db.py::test_result_tables_reject_bad_rows[q2_zero_hosts]
+PASSED tests/test_db.py::test_duplicate_result_key_rejected
+PASSED tests/test_db.py::test_deleting_a_run_removes_its_rows
+PASSED tests/test_db.py::test_snapshot_rows_are_unique_per_engine_and_key
+PASSED tests/test_db.py::test_typed_rows_keep_exact_values
+PASSED tests/test_db.py::test_64_bit_total_is_stored_exactly
+PASSED tests/test_db.py::test_error_rate_is_stored_with_six_decimals
+PASSED tests/test_db.py::test_finished_run_has_success_status_and_runtime
+PASSED tests/test_db.py::test_unfinished_run_is_loaded_and_recover_fails_it
+PASSED tests/test_db.py::test_recover_leaves_other_runs_alone
+PASSED tests/test_db.py::test_finish_only_applies_to_loaded_runs
+PASSED tests/test_db.py::test_failure_message_is_stored_and_cut
+PASSED tests/test_db.py::test_identical_runs_pass
+PASSED tests/test_db.py::test_selection_by_experiment_id
+PASSED tests/test_db.py::test_differing_result_row_fails
+PASSED tests/test_db.py::test_differing_malformed_counts_fail
+PASSED tests/test_db.py::test_unfinished_run_fails
+PASSED tests/test_db.py::test_failed_run_fails
+PASSED tests/test_db.py::test_missing_pipeline_fails
+PASSED tests/test_db.py::test_missing_pipeline_is_fine_when_not_asked_for
+PASSED tests/test_db.py::test_two_runs_of_one_pipeline_fail
+PASSED tests/test_db.py::test_unknown_run_id_fails
+PASSED tests/test_db.py::test_experiment_with_repeats_needs_a_repeat_number
+PASSED tests/test_db.py::test_no_selector_fails
+PASSED tests/test_db.py::test_batch_size_selection_uses_latest_successful_cold_runs
+PASSED tests/test_db.py::test_scope_batch_rows_do_not_enter_the_comparison
+PASSED tests/test_engines.py::test_parsed_fields_match_the_oracle[mongodb]
+PASSED tests/test_engines.py::test_totals_and_conservation[mongodb]
+PASSED tests/test_engines.py::test_global_results_match_the_oracle[mongodb]
+PASSED tests/test_engines.py::test_q2_keeps_the_tied_paths[mongodb]
+PASSED tests/test_engines.py::test_per_batch_results_sum_to_the_global_ones[mongodb]
+PASSED tests/test_engines.py::test_warm_equals_cold_and_parses_nothing[mongodb]
+PASSED tests/test_engines.py::test_parsed_fields_match_the_oracle[pig]
+PASSED tests/test_engines.py::test_totals_and_conservation[pig]
+PASSED tests/test_engines.py::test_global_results_match_the_oracle[pig]
+PASSED tests/test_engines.py::test_q2_keeps_the_tied_paths[pig]
+PASSED tests/test_engines.py::test_per_batch_results_sum_to_the_global_ones[pig]
+PASSED tests/test_engines.py::test_warm_equals_cold_and_parses_nothing[pig]
+PASSED tests/test_engines.py::test_parsed_fields_match_the_oracle[hive]
+PASSED tests/test_engines.py::test_totals_and_conservation[hive]
+PASSED tests/test_engines.py::test_global_results_match_the_oracle[hive]
+PASSED tests/test_engines.py::test_q2_keeps_the_tied_paths[hive]
+PASSED tests/test_engines.py::test_per_batch_results_sum_to_the_global_ones[hive]
+PASSED tests/test_engines.py::test_warm_equals_cold_and_parses_nothing[hive]
+PASSED tests/test_engines.py::test_parsed_fields_match_the_oracle[mapreduce]
+PASSED tests/test_engines.py::test_totals_and_conservation[mapreduce]
+PASSED tests/test_engines.py::test_global_results_match_the_oracle[mapreduce]
+PASSED tests/test_engines.py::test_q2_keeps_the_tied_paths[mapreduce]
+PASSED tests/test_engines.py::test_per_batch_results_sum_to_the_global_ones[mapreduce]
+PASSED tests/test_engines.py::test_warm_equals_cold_and_parses_nothing[mapreduce]
+PASSED tests/test_engines.py::test_engines_agree
+PASSED tests/test_oracle.py::test_vector[get]
+PASSED tests/test_oracle.py::test_vector[post]
+PASSED tests/test_oracle.py::test_vector[head_dash]
+PASSED tests/test_oracle.py::test_vector[missing_bytes]
+PASSED tests/test_oracle.py::test_vector[zero_bytes]
+PASSED tests/test_oracle.py::test_vector[http11]
+PASSED tests/test_oracle.py::test_vector[no_protocol]
+PASSED tests/test_oracle.py::test_vector[ip_host]
+PASSED tests/test_oracle.py::test_vector[host_chars]
+PASSED tests/test_oracle.py::test_vector[other_method]
+PASSED tests/test_oracle.py::test_vector[empty_request]
+PASSED tests/test_oracle.py::test_vector[method_only]
+PASSED tests/test_oracle.py::test_vector[lowercase_method]
+PASSED tests/test_oracle.py::test_vector[spaces_in_path]
+PASSED tests/test_oracle.py::test_vector[quote_in_path]
+PASSED tests/test_oracle.py::test_vector[query_string]
+PASSED tests/test_oracle.py::test_vector[text_after_protocol]
+PASSED tests/test_oracle.py::test_vector[double_space]
+PASSED tests/test_oracle.py::test_vector[protocol_as_path]
+PASSED tests/test_oracle.py::test_vector[only_spaces]
+PASSED tests/test_oracle.py::test_vector[lowercase_protocol]
+PASSED tests/test_oracle.py::test_vector[protocol_cut]
+PASSED tests/test_oracle.py::test_vector[tab_in_path]
+PASSED tests/test_oracle.py::test_vector[backslash_in_path]
+PASSED tests/test_oracle.py::test_vector[fake_tail_in_request]
+PASSED tests/test_oracle.py::test_vector[cr_in_request]
+PASSED tests/test_oracle.py::test_vector[control_01]
+PASSED tests/test_oracle.py::test_vector[utf8_path]
+PASSED tests/test_oracle.py::test_vector[invalid_utf8_path]
+PASSED tests/test_oracle.py::test_vector[ident_and_user]
+PASSED tests/test_oracle.py::test_vector[status_399]
+PASSED tests/test_oracle.py::test_vector[status_400]
+PASSED tests/test_oracle.py::test_vector[status_599]
+PASSED tests/test_oracle.py::test_vector[status_600]
+PASSED tests/test_oracle.py::test_vector[bytes_18_digits]
+PASSED tests/test_oracle.py::test_vector[bytes_over_32_bit]
+PASSED tests/test_oracle.py::test_vector[leap_1996]
+PASSED tests/test_oracle.py::test_vector[leap_2000]
+PASSED tests/test_oracle.py::test_vector[dec_31]
+PASSED tests/test_oracle.py::test_vector[offset_not_applied]
+PASSED tests/test_oracle.py::test_vector[not_leap_1995]
+PASSED tests/test_oracle.py::test_vector[not_leap_1900]
+PASSED tests/test_oracle.py::test_vector[april_31]
+PASSED tests/test_oracle.py::test_vector[day_00]
+PASSED tests/test_oracle.py::test_vector[day_32]
+PASSED tests/test_oracle.py::test_vector[hour_24]
+PASSED tests/test_oracle.py::test_vector[minute_60]
+PASSED tests/test_oracle.py::test_vector[second_60]
+PASSED tests/test_oracle.py::test_vector[offset_1500]
+PASSED tests/test_oracle.py::test_vector[offset_minutes_60]
+PASSED tests/test_oracle.py::test_vector[offset_no_sign]
+PASSED tests/test_oracle.py::test_vector[month_unknown]
+PASSED tests/test_oracle.py::test_vector[month_lowercase]
+PASSED tests/test_oracle.py::test_vector[status_two_digits]
+PASSED tests/test_oracle.py::test_vector[status_four_digits]
+PASSED tests/test_oracle.py::test_vector[status_letters]
+PASSED tests/test_oracle.py::test_vector[bytes_19_digits]
+PASSED tests/test_oracle.py::test_vector[bytes_negative]
+PASSED tests/test_oracle.py::test_vector[bytes_letters]
+PASSED tests/test_oracle.py::test_vector[trailing_space]
+PASSED tests/test_oracle.py::test_vector[trailing_cr]
+PASSED tests/test_oracle.py::test_vector[extra_field]
+PASSED tests/test_oracle.py::test_vector[no_status]
+PASSED tests/test_oracle.py::test_vector[no_quotes]
+PASSED tests/test_oracle.py::test_vector[unterminated_request]
+PASSED tests/test_oracle.py::test_vector[no_bracket]
+PASSED tests/test_oracle.py::test_vector[double_space_before_date]
+PASSED tests/test_oracle.py::test_vector[non_ascii_host]
+PASSED tests/test_oracle.py::test_vector[host_only]
+PASSED tests/test_oracle.py::test_vector[empty_line]
+PASSED tests/test_oracle.py::test_vector[cut_line]
+PASSED tests/test_oracle.py::test_enough_vectors
+PASSED tests/test_oracle.py::test_vectors_agree_with_reference_regex
+PASSED tests/test_oracle.py::test_records[-expected0]
+PASSED tests/test_oracle.py::test_records[a-expected1]
+PASSED tests/test_oracle.py::test_records[a\n-expected2]
+PASSED tests/test_oracle.py::test_records[a\nb-expected3]
+PASSED tests/test_oracle.py::test_records[a\n\nb\n-expected4]
+PASSED tests/test_oracle.py::test_records[\n-expected5]
+PASSED tests/test_oracle.py::test_records[a\r\nb\r\n-expected6]
+PASSED tests/test_oracle.py::test_records[a\rb\n-expected7]
+PASSED tests/test_oracle.py::test_records[caf\xe9\n-expected8]
+PASSED tests/test_oracle.py::test_split_request[GET /a HTTP/1.0-expected0]
+PASSED tests/test_oracle.py::test_split_request[GET /a-expected1]
+PASSED tests/test_oracle.py::test_split_request[POST /a b HTTP/1.1-expected2]
+PASSED tests/test_oracle.py::test_split_request[-expected3]
+PASSED tests/test_oracle.py::test_split_request[GET-expected4]
+PASSED tests/test_oracle.py::test_split_request[get /a-expected5]
+PASSED tests/test_oracle.py::test_split_request[GET  /a-expected6]
+PASSED tests/test_oracle.py::test_split_request[GET /a HTTP/1.0 x-expected7]
+PASSED tests/test_oracle.py::test_split_request[GET HTTP/1.0-expected8]
+PASSED tests/test_oracle.py::test_split_request[GET /a HTTP/10.25-expected9]
+PASSED tests/test_oracle.py::test_split_request[GET /a HTTP/-expected10]
+PASSED tests/test_oracle.py::test_split_request[GET /a HTTP/1-expected11]
+PASSED tests/test_oracle.py::test_q1_groups_by_date_and_status
+PASSED tests/test_oracle.py::test_q2_distinct_hosts_and_duplicates
+PASSED tests/test_oracle.py::test_q2_ties_use_utf8_byte_order
+PASSED tests/test_oracle.py::test_q2_count_beats_path_order
+PASSED tests/test_oracle.py::test_q2_fewer_than_20
+PASSED tests/test_oracle.py::test_q2_cut_at_20_with_ties
+PASSED tests/test_oracle.py::test_q3_rate_rounds_half_up[0-5-0]
+PASSED tests/test_oracle.py::test_q3_rate_rounds_half_up[5-5-1000000]
+PASSED tests/test_oracle.py::test_q3_rate_rounds_half_up[1-3-333333]
+PASSED tests/test_oracle.py::test_q3_rate_rounds_half_up[2-3-666667]
+PASSED tests/test_oracle.py::test_q3_rate_rounds_half_up[1-8-125000]
+PASSED tests/test_oracle.py::test_q3_rate_rounds_half_up[1-128-7813]
+PASSED tests/test_oracle.py::test_q3_rate_rounds_half_up[3-128-23438]
+PASSED tests/test_oracle.py::test_q3_rate_rounds_half_up[1-7-142857]
+PASSED tests/test_oracle.py::test_q3_rate_rounds_half_up[1-6-166667]
+PASSED tests/test_oracle.py::test_q3_rate_rounds_half_up[1-1000000-1]
+PASSED tests/test_oracle.py::test_q3_hour_without_errors_is_kept
+PASSED tests/test_oracle.py::test_q3_error_status_boundaries[399-False]
+PASSED tests/test_oracle.py::test_q3_error_status_boundaries[400-True]
+PASSED tests/test_oracle.py::test_q3_error_status_boundaries[599-True]
+PASSED tests/test_oracle.py::test_q3_error_status_boundaries[600-False]
+PASSED tests/test_oracle.py::test_q3_distinct_error_hosts
+PASSED tests/test_oracle.py::test_64_bit_totals
+PASSED tests/test_report_html.py::test_html_is_self_contained_and_has_all_tables
+PASSED tests/test_report_html.py::test_html_escapes_values
+PASSED tests/test_report_html.py::test_text_skips_html_only_sections
+PASSED tests/test_runner_unit.py::test_valid_arguments_pass
+PASSED tests/test_runner_unit.py::test_unknown_pipeline[]
+PASSED tests/test_runner_unit.py::test_unknown_pipeline[spark]
+PASSED tests/test_runner_unit.py::test_unknown_pipeline[Hive]
+PASSED tests/test_runner_unit.py::test_unknown_pipeline[None]
+PASSED tests/test_runner_unit.py::test_invalid_batch_size[0_0]
+PASSED tests/test_runner_unit.py::test_invalid_batch_size[-1]
+PASSED tests/test_runner_unit.py::test_invalid_batch_size[2.5]
+PASSED tests/test_runner_unit.py::test_invalid_batch_size[10]
+PASSED tests/test_runner_unit.py::test_invalid_batch_size[None]
+PASSED tests/test_runner_unit.py::test_invalid_batch_size[0_1]
+PASSED tests/test_runner_unit.py::test_unknown_mode[]
+PASSED tests/test_runner_unit.py::test_unknown_mode[hot]
+PASSED tests/test_runner_unit.py::test_unknown_mode[WARM]
+PASSED tests/test_runner_unit.py::test_unknown_scope[]
+PASSED tests/test_runner_unit.py::test_unknown_scope[batch]
+PASSED tests/test_runner_unit.py::test_unknown_scope[all]
+PASSED tests/test_runner_unit.py::test_missing_input_file
+PASSED tests/test_runner_unit.py::test_pipeline_list_and_defaults
+PASSED tests/test_snapshots_cli.py::test_cold_run_counts_and_labels
+PASSED tests/test_snapshots_cli.py::test_batches_and_pieces_are_stored
+PASSED tests/test_snapshots_cli.py::test_results_match_the_oracle
+PASSED tests/test_snapshots_cli.py::test_experiment_labels_and_environment_are_stored
+PASSED tests/test_snapshots_cli.py::test_manifest_is_stored_with_hashes
+PASSED tests/test_snapshots_cli.py::test_scope_both_stores_every_batch
+PASSED tests/test_snapshots_cli.py::test_dry_run_starts_nothing
+PASSED tests/test_snapshots_cli.py::test_warm_reuses_the_snapshot_without_parsing
+PASSED tests/test_snapshots_cli.py::test_warm_scope_both_matches_cold_per_batch
+PASSED tests/test_snapshots_cli.py::test_warm_without_snapshot_is_refused_before_a_run_exists
+PASSED tests/test_snapshots_cli.py::test_warm_refuses_changed_input
+PASSED tests/test_snapshots_cli.py::test_warm_refuses_other_batch_size
+PASSED tests/test_snapshots_cli.py::test_warm_refuses_other_parser_version
+PASSED tests/test_snapshots_cli.py::test_second_snapshot_needs_refresh
+PASSED tests/test_snapshots_cli.py::test_incomplete_snapshot_is_refused_then_rebuilt
+PASSED tests/test_snapshots_cli.py::test_snapshot_without_engine_marker_is_refused
+PASSED tests/test_snapshots_cli.py::test_snapshot_removed_from_engine_is_refused
+PASSED tests/test_snapshots_cli.py::test_warm_run_does_not_change_the_snapshot
+PASSED tests/test_snapshots_cli.py::test_warm_with_snapshot_options_is_rejected
+PASSED tests/test_snapshots_cli.py::test_snapshot_delete_removes_engine_data_and_row
+PASSED tests/test_snapshots_cli.py::test_plain_cold_run_leaves_nothing_in_the_engine
+PASSED tests/test_snapshots_cli.py::test_keep_leaves_the_engine_data
+PASSED tests/test_snapshots_cli.py::test_empty_input_fails_and_is_recorded
+PASSED tests/test_snapshots_cli.py::test_all_malformed_input_succeeds_with_empty_results
+PASSED tests/test_snapshots_cli.py::test_failure_in_a_query_is_recorded_and_cleaned
+PASSED tests/test_snapshots_cli.py::test_crash_after_commit_is_closed_by_recover
+PASSED tests/test_snapshots_cli.py::test_cli_exit_codes
+PASSED tests/test_snapshots_cli.py::test_cli_run_prints_the_report
+PASSED tests/test_snapshots_cli.py::test_cli_rejects_unknown_pipeline_and_mode
+PASSED tests/test_spec_regex.py::test_line_regex[get]
+PASSED tests/test_spec_regex.py::test_line_regex[post]
+PASSED tests/test_spec_regex.py::test_line_regex[head_dash]
+PASSED tests/test_spec_regex.py::test_line_regex[missing_bytes]
+PASSED tests/test_spec_regex.py::test_line_regex[zero_bytes]
+PASSED tests/test_spec_regex.py::test_line_regex[http11]
+PASSED tests/test_spec_regex.py::test_line_regex[no_protocol]
+PASSED tests/test_spec_regex.py::test_line_regex[ip_host]
+PASSED tests/test_spec_regex.py::test_line_regex[host_chars]
+PASSED tests/test_spec_regex.py::test_line_regex[other_method]
+PASSED tests/test_spec_regex.py::test_line_regex[empty_request]
+PASSED tests/test_spec_regex.py::test_line_regex[method_only]
+PASSED tests/test_spec_regex.py::test_line_regex[lowercase_method]
+PASSED tests/test_spec_regex.py::test_line_regex[spaces_in_path]
+PASSED tests/test_spec_regex.py::test_line_regex[quote_in_path]
+PASSED tests/test_spec_regex.py::test_line_regex[query_string]
+PASSED tests/test_spec_regex.py::test_line_regex[text_after_protocol]
+PASSED tests/test_spec_regex.py::test_line_regex[double_space]
+PASSED tests/test_spec_regex.py::test_line_regex[protocol_as_path]
+PASSED tests/test_spec_regex.py::test_line_regex[only_spaces]
+PASSED tests/test_spec_regex.py::test_line_regex[lowercase_protocol]
+PASSED tests/test_spec_regex.py::test_line_regex[protocol_cut]
+PASSED tests/test_spec_regex.py::test_line_regex[tab_in_path]
+PASSED tests/test_spec_regex.py::test_line_regex[backslash_in_path]
+PASSED tests/test_spec_regex.py::test_line_regex[fake_tail_in_request]
+PASSED tests/test_spec_regex.py::test_line_regex[cr_in_request]
+PASSED tests/test_spec_regex.py::test_line_regex[control_01]
+PASSED tests/test_spec_regex.py::test_line_regex[utf8_path]
+PASSED tests/test_spec_regex.py::test_line_regex[invalid_utf8_path]
+PASSED tests/test_spec_regex.py::test_line_regex[ident_and_user]
+PASSED tests/test_spec_regex.py::test_line_regex[status_399]
+PASSED tests/test_spec_regex.py::test_line_regex[status_400]
+PASSED tests/test_spec_regex.py::test_line_regex[status_599]
+PASSED tests/test_spec_regex.py::test_line_regex[status_600]
+PASSED tests/test_spec_regex.py::test_line_regex[bytes_18_digits]
+PASSED tests/test_spec_regex.py::test_line_regex[bytes_over_32_bit]
+PASSED tests/test_spec_regex.py::test_line_regex[leap_1996]
+PASSED tests/test_spec_regex.py::test_line_regex[leap_2000]
+PASSED tests/test_spec_regex.py::test_line_regex[dec_31]
+PASSED tests/test_spec_regex.py::test_line_regex[offset_not_applied]
+PASSED tests/test_spec_regex.py::test_line_regex[not_leap_1995]
+PASSED tests/test_spec_regex.py::test_line_regex[not_leap_1900]
+PASSED tests/test_spec_regex.py::test_line_regex[april_31]
+PASSED tests/test_spec_regex.py::test_line_regex[day_00]
+PASSED tests/test_spec_regex.py::test_line_regex[day_32]
+PASSED tests/test_spec_regex.py::test_line_regex[hour_24]
+PASSED tests/test_spec_regex.py::test_line_regex[minute_60]
+PASSED tests/test_spec_regex.py::test_line_regex[second_60]
+PASSED tests/test_spec_regex.py::test_line_regex[offset_1500]
+PASSED tests/test_spec_regex.py::test_line_regex[offset_minutes_60]
+PASSED tests/test_spec_regex.py::test_line_regex[offset_no_sign]
+PASSED tests/test_spec_regex.py::test_line_regex[month_unknown]
+PASSED tests/test_spec_regex.py::test_line_regex[month_lowercase]
+PASSED tests/test_spec_regex.py::test_line_regex[status_two_digits]
+PASSED tests/test_spec_regex.py::test_line_regex[status_four_digits]
+PASSED tests/test_spec_regex.py::test_line_regex[status_letters]
+PASSED tests/test_spec_regex.py::test_line_regex[bytes_19_digits]
+PASSED tests/test_spec_regex.py::test_line_regex[bytes_negative]
+PASSED tests/test_spec_regex.py::test_line_regex[bytes_letters]
+PASSED tests/test_spec_regex.py::test_line_regex[trailing_space]
+PASSED tests/test_spec_regex.py::test_line_regex[trailing_cr]
+PASSED tests/test_spec_regex.py::test_line_regex[extra_field]
+PASSED tests/test_spec_regex.py::test_line_regex[no_status]
+PASSED tests/test_spec_regex.py::test_line_regex[no_quotes]
+PASSED tests/test_spec_regex.py::test_line_regex[unterminated_request]
+PASSED tests/test_spec_regex.py::test_line_regex[no_bracket]
+PASSED tests/test_spec_regex.py::test_line_regex[double_space_before_date]
+PASSED tests/test_spec_regex.py::test_line_regex[non_ascii_host]
+PASSED tests/test_spec_regex.py::test_line_regex[host_only]
+PASSED tests/test_spec_regex.py::test_line_regex[empty_line]
+PASSED tests/test_spec_regex.py::test_line_regex[cut_line]
+PASSED tests/test_spec_regex.py::test_request_regex[get]
+PASSED tests/test_spec_regex.py::test_request_regex[post]
+PASSED tests/test_spec_regex.py::test_request_regex[head_dash]
+PASSED tests/test_spec_regex.py::test_request_regex[missing_bytes]
+PASSED tests/test_spec_regex.py::test_request_regex[zero_bytes]
+PASSED tests/test_spec_regex.py::test_request_regex[http11]
+PASSED tests/test_spec_regex.py::test_request_regex[no_protocol]
+PASSED tests/test_spec_regex.py::test_request_regex[ip_host]
+PASSED tests/test_spec_regex.py::test_request_regex[host_chars]
+PASSED tests/test_spec_regex.py::test_request_regex[other_method]
+PASSED tests/test_spec_regex.py::test_request_regex[empty_request]
+PASSED tests/test_spec_regex.py::test_request_regex[method_only]
+PASSED tests/test_spec_regex.py::test_request_regex[lowercase_method]
+PASSED tests/test_spec_regex.py::test_request_regex[spaces_in_path]
+PASSED tests/test_spec_regex.py::test_request_regex[quote_in_path]
+PASSED tests/test_spec_regex.py::test_request_regex[query_string]
+PASSED tests/test_spec_regex.py::test_request_regex[text_after_protocol]
+PASSED tests/test_spec_regex.py::test_request_regex[double_space]
+PASSED tests/test_spec_regex.py::test_request_regex[protocol_as_path]
+PASSED tests/test_spec_regex.py::test_request_regex[only_spaces]
+PASSED tests/test_spec_regex.py::test_request_regex[lowercase_protocol]
+PASSED tests/test_spec_regex.py::test_request_regex[protocol_cut]
+PASSED tests/test_spec_regex.py::test_request_regex[tab_in_path]
+PASSED tests/test_spec_regex.py::test_request_regex[backslash_in_path]
+PASSED tests/test_spec_regex.py::test_request_regex[fake_tail_in_request]
+PASSED tests/test_spec_regex.py::test_request_regex[cr_in_request]
+PASSED tests/test_spec_regex.py::test_request_regex[control_01]
+PASSED tests/test_spec_regex.py::test_request_regex[utf8_path]
+PASSED tests/test_spec_regex.py::test_request_regex[invalid_utf8_path]
+PASSED tests/test_spec_regex.py::test_request_regex[ident_and_user]
+PASSED tests/test_spec_regex.py::test_request_regex[status_399]
+PASSED tests/test_spec_regex.py::test_request_regex[status_400]
+PASSED tests/test_spec_regex.py::test_request_regex[status_599]
+PASSED tests/test_spec_regex.py::test_request_regex[status_600]
+PASSED tests/test_spec_regex.py::test_request_regex[bytes_18_digits]
+PASSED tests/test_spec_regex.py::test_request_regex[bytes_over_32_bit]
+PASSED tests/test_spec_regex.py::test_request_regex[leap_1996]
+PASSED tests/test_spec_regex.py::test_request_regex[leap_2000]
+PASSED tests/test_spec_regex.py::test_request_regex[dec_31]
+PASSED tests/test_spec_regex.py::test_request_regex[offset_not_applied]
+PASSED tests/test_spec_regex.py::test_group_counts
+PASSED tests/test_spec_regex.py::test_regex_uses_only_syntax_shared_by_java_and_pcre2
+PASSED tests/test_spec_regex.py::test_fingerprint_is_stable_and_depends_on_rules
+PASSED tests/test_spec_regex.py::test_sql_escape_round_trip[a'b]
+PASSED tests/test_spec_regex.py::test_sql_escape_round_trip[a\\b]
+PASSED tests/test_spec_regex.py::test_sql_escape_round_trip[a\\'b]
+PASSED tests/test_spec_regex.py::test_sql_escape_round_trip[']
+PASSED tests/test_spec_regex.py::test_sql_escape_round_trip[\\\\]
+PASSED tests/test_spec_regex.py::test_sql_escape_round_trip[plain]
+PASSED tests/test_spec_regex.py::test_constants
+397 passed in 2428.48s (0:40:28)

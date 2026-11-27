@@ -1,0 +1,20 @@
+run 18 (mapreduce): records 3461613 vs 3461613, malformed 1 vs 1
+  q1: 295 rows, reference 295 rows, equal=True
+  q2: 20 rows, reference 20 rows, equal=True
+  q3: 1369 rows, reference 1369 rows, equal=True
+RESULT: MATCHES THE REFERENCE
+run 19 (pig): records 3461613 vs 3461613, malformed 1 vs 1
+  q1: 295 rows, reference 295 rows, equal=True
+  q2: 20 rows, reference 20 rows, equal=True
+  q3: 1369 rows, reference 1369 rows, equal=True
+RESULT: MATCHES THE REFERENCE
+run 20 (hive): records 3461613 vs 3461613, malformed 1 vs 1
+  q1: 295 rows, reference 295 rows, equal=True
+  q2: 20 rows, reference 20 rows, equal=True
+  q3: 1369 rows, reference 1369 rows, equal=True
+RESULT: MATCHES THE REFERENCE
+run 21 (mongodb): records 3461613 vs 3461613, malformed 1 vs 1
+  q1: 295 rows, reference 295 rows, equal=True
+  q2: 20 rows, reference 20 rows, equal=True
+  q3: 1369 rows, reference 1369 rows, equal=True
+RESULT: MATCHES THE REFERENCE
