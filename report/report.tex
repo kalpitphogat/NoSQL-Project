@@ -422,6 +422,6 @@ Suitability for semi-structured logs
       counting their distinct hosts, one Pig or Hive session per run instead of per batch); all numbers are without them.
 \item \textbf{Encoding:} all engines decode UTF-8 with replacement; the 18 non-ASCII lines give the same fields in all
       engines (tests).
-\item \textbf{Scope of the results.} Results come from one shared node. We did not test a cluster, sharding or concurrent runs. The runs were made on the working tree that is submitted; the stored code version may read \code{-dirty} because the commit was made afterwards.
+\item \textbf{Scope of the results.} Results come from one shared node. We did not test a cluster, sharding or concurrent runs. The runs were made on the code that was then committed as \code{9517a8e}; the stored code version reads \code{bbe69cb-dirty} because the commit was made afterwards.
 \end{itemize}
 \end{document}

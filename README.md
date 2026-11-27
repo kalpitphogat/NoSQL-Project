@@ -21,10 +21,12 @@ It never parses, filters or aggregates log data.
 
 | Member | Roll number | Contribution |
 |---|---|---|
-| Kalpit | BT2024093 | TODO(team): fill in the real contribution |
-| Cheruku Sri Charan Reddy | BT2024143 | TODO(team): fill in the real contribution |
-| Arnav Jain | BT2024233 | TODO(team): fill in the real contribution |
-| D Sree Teja | BT2024160 | TODO(team): fill in the real contribution |
+| Kalpit | BT2024093 | Phase 1 base: logetl package, Hive/Pig/MapReduce/MongoDB pipelines, first report |
+| Cheruku Sri Charan Reddy | BT2024143 | Stack setup and service scripts, environment checks, run schema and database layer, runner/CLI with manifests and snapshots, core tests |
+| Arnav Jain | BT2024233 | Warm-mode snapshots in the engine backends, pipeline fixes, reference oracle and cross-engine tests, benchmark matrix runner |
+| D Sree Teja | BT2024160 | Run comparison and HTML reports, table and plot scripts, final evidence, report, README and demo guide |
+
+Final code: commit `9517a8e`. The benchmark runs were made on this code just before it was committed, so the runs table stores the code version as `bbe69cb-dirty`.
 
 ## Quickstart
 
