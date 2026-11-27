@@ -21,16 +21,20 @@ class PigBackend(HadoopBackend):
         script = self.render(SCRIPTS / "parse_batch.pig", TAG=f"_{b}", BATCH_ID=b, RAW=raw_dir,
                              PARSED=f"{self.parsed}/batch_id={b}",
                              MALFORMED=f"{self.malformed}/batch_id={b}", STATS=stats)
-        self._pig(script)
+        with self.stage("parse"):
+            self._pig(script)
         records, malformed = self.cat_rows(f"{stats}/part-*")[0]
         if int(records) != batch.records:
             raise RuntimeError(f"pig: engine saw {records} records, batch has {batch.records}")
+        self.parser_invocations += int(records)
         return int(malformed)
 
-    def run_query(self, query):
-        out = f"{self.out}/{query}"
+    def run_query(self, query, batch_id=None):
+        where = "*" if batch_id is None else f"batch_id={batch_id}"
+        tag = "" if batch_id is None else f"_b{batch_id}"
+        out = f"{self.out}/{query}{tag}"
         load = (SCRIPTS / "load_parsed.pig").read_text()
-        script = self.render(SCRIPTS / f"{query}.pig", LOAD_PARSED=load,
-                             PARSED=f"{self.parsed}/*/part-*", OUT=out)
+        script = self.render(SCRIPTS / f"{query}.pig", TAG=tag, LOAD_PARSED=load,
+                             PARSED=f"{self.parsed}/{where}/part-*", OUT=out)
         self._pig(script)
         return self.cat_rows(f"{out}/part-*", right_fields=3 if query == "q2" else None)

@@ -34,7 +34,7 @@ def parse_pipeline():
             "protocol_version": {"$cond": [{"$eq": ["$r", None]}, None,
                                            {"$arrayElemAt": ["$r.captures", 2]}]},
             "status_code": {"$toInt": cap(11)},
-            "bytes_transferred": {"$cond": [{"$eq": [cap(12), "-"]}, {"$toLong": 0},
+            "bytes_transferred": {"$cond": [{"$in": [cap(12), [None, "-"]]}, {"$toLong": 0},
                                             {"$toLong": cap(12)}]},
         }},
         {"$merge": {"into": "parsed_logs", "on": "_id", "whenMatched": "fail",
@@ -108,10 +108,10 @@ QUERY_PIPELINES = {
 class MongoBackend(Backend):
     name = "mongodb"
 
-    def __init__(self, run_id, log_path):
-        super().__init__(run_id, log_path)
+    def __init__(self, run_id, log_path, snapshot=None):
+        super().__init__(run_id, log_path, snapshot)
         self.client = MongoClient(config.MONGO_URI)
-        self.dbname = f"logetl_run_{run_id}"
+        self.dbname = f"logetl_snap_{snapshot}" if snapshot else f"logetl_run_{run_id}"
         self.db = self.client[self.dbname]
         self.seq = 0
 
@@ -120,26 +120,38 @@ class MongoBackend(Backend):
         self.db["parsed_logs"].create_index("batch_id")
         self.db["malformed_logs"].create_index("batch_id")
 
+    def open_snapshot(self):
+        self.warm = True
+        if self.db["_snapshot"].count_documents({"complete": True}) != 1:
+            raise RuntimeError(f"mongodb: snapshot {self.snapshot} has no completion marker")
+
     def process_batch(self, batch) -> int:
         raw = self.db["raw_batch"]
         raw.drop()
         docs = []
-        with open(batch.path, "rb") as f:
-            for line in f:
-                self.seq += 1
-                # the line is stored as it is (minus its '\n' terminator); latin-1 maps every byte
-                # to exactly one character, so no byte is lost or altered
-                docs.append({"_id": self.seq, "batch_id": batch.batch_id,
-                             "line": line[:-1].decode("latin-1")})
-                if len(docs) == INSERT_CHUNK:
-                    raw.insert_many(docs, ordered=False)
-                    docs = []
-        if docs:
-            raw.insert_many(docs, ordered=False)
-        if raw.estimated_document_count() != batch.records:
+        with self.stage("transfer"):
+            for path in batch.paths:
+                with open(path, "rb") as f:
+                    for line in f:
+                        self.seq += 1
+                        # only the LF terminator is removed; BSON strings are UTF-8, so a byte
+                        # sequence that is not valid UTF-8 becomes U+FFFD (same rule in every engine)
+                        if line.endswith(b"\n"):
+                            line = line[:-1]
+                        docs.append({"_id": self.seq, "batch_id": batch.batch_id,
+                                     "line": line.decode("utf-8", errors="replace")})
+                        if len(docs) == INSERT_CHUNK:
+                            raw.insert_many(docs, ordered=False)
+                            docs = []
+            if docs:
+                raw.insert_many(docs, ordered=False)
+        seen = raw.estimated_document_count()
+        if seen != batch.records:
             raise RuntimeError("mongodb: inserted document count differs from the batch size")
-        raw.aggregate(parse_pipeline(), allowDiskUse=True)
-        raw.aggregate(malformed_pipeline(), allowDiskUse=True)
+        with self.stage("parse"):
+            raw.aggregate(parse_pipeline(), allowDiskUse=True)
+            raw.aggregate(malformed_pipeline(), allowDiskUse=True)
+        self.parser_invocations += seen
         malformed = self.db["malformed_logs"].count_documents({"batch_id": batch.batch_id})
         parsed = self.db["parsed_logs"].count_documents({"batch_id": batch.batch_id})
         if parsed + malformed != batch.records:
@@ -147,10 +159,38 @@ class MongoBackend(Backend):
         raw.drop()
         return malformed
 
-    def run_query(self, query):
-        self.db["parsed_logs"].aggregate(QUERY_PIPELINES[query], allowDiskUse=True)
+    def run_query(self, query, batch_id=None):
+        pipeline = QUERY_PIPELINES[query]
+        if batch_id is not None:
+            pipeline = [{"$match": {"batch_id": batch_id}}] + pipeline
+        self.db["parsed_logs"].aggregate(pipeline, allowDiskUse=True)
         cols = spec.QUERIES[query][1]
         return [[str(d[c]) for c in cols] for d in self.db[f"{query}_result"].find({}, {"_id": 0})]
 
-    def cleanup(self):
+    def dump_parsed(self):
+        cols = ["host", "timestamp", "log_date", "log_hour", "http_method", "resource_path",
+                "protocol_version", "status_code", "bytes_transferred"]
+        return [tuple(d[c] for c in cols) for d in self.db["parsed_logs"].find({}).sort("_id", 1)]
+
+    def base_location(self):
+        return self.dbname
+
+    def publish_snapshot(self):
+        self.db["_snapshot"].insert_one({"_id": 1, "complete": True})
+        self._drop_results()
+        self.published = True
+
+    def _drop_results(self):
+        for q in spec.QUERIES:
+            self.db[f"{q}_result"].drop()
+
+    def delete_snapshot(self):
         self.client.drop_database(self.dbname)
+
+    def cleanup(self):
+        if not self.snapshot:
+            self.client.drop_database(self.dbname)
+        elif self.warm:
+            self._drop_results()
+        elif not self.published:
+            self.delete_snapshot()
