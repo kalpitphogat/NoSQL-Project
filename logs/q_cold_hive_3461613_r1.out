@@ -1,0 +1,7 @@
+input: 3461613 records in 2 file(s), manifest 5d32c4f26668, 1 batch(es) of up to 3461613
+run 33: pipeline=hive mode=cold batch_size=3461613 scope=global  (engine log: /home/sem8/nosql_et/logs/run_33_hive.log)
+  batch 1: 3461613 records, 1 malformed, 110.4 s
+  Q1 Daily Traffic Summary: 295 rows, 20.2 s
+  Q2 Top Requested Resources: 20 rows, 42.5 s
+  Q3 Hourly Error Analysis: 1369 rows, 22.3 s
+run 33 finished: runtime 196.2 s, results stored in PostgreSQL

@@ -1,0 +1,7 @@
+input: 3461613 records in 2 file(s), manifest 5d32c4f26668, 7 batch(es) of up to 500000
+run 79: pipeline=hive mode=warm batch_size=500000 scope=global  (engine log: /home/sem8/nosql_et/logs/run_79_hive.log)
+  snapshot 9: 7 batches, 3461613 records, parser not invoked
+  Q1 Daily Traffic Summary: 295 rows, 20.2 s
+  Q2 Top Requested Resources: 20 rows, 41.9 s
+  Q3 Hourly Error Analysis: 1369 rows, 21.3 s
+run 79 finished: runtime 83.4 s, results stored in PostgreSQL

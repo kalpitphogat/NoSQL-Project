@@ -1,0 +1,10 @@
+input: 3461613 records in 2 file(s), manifest 5d32c4f26668, 4 batch(es) of up to 1000000
+run 43: pipeline=mapreduce mode=cold batch_size=1000000 scope=global  (engine log: /home/sem8/nosql_et/logs/run_43_mapreduce.log)
+  batch 1: 1000000 records, 0 malformed, 14.4 s
+  batch 2: 1000000 records, 1 malformed, 13.5 s
+  batch 3: 1000000 records, 0 malformed, 13.3 s
+  batch 4: 461613 records, 0 malformed, 12.4 s
+  Q1 Daily Traffic Summary: 295 rows, 16.4 s
+  Q2 Top Requested Resources: 20 rows, 31.6 s
+  Q3 Hourly Error Analysis: 1369 rows, 17.4 s
+run 43 finished: runtime 119.7 s, results stored in PostgreSQL

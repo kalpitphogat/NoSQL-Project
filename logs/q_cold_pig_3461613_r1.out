@@ -1,0 +1,7 @@
+input: 3461613 records in 2 file(s), manifest 5d32c4f26668, 1 batch(es) of up to 3461613
+run 32: pipeline=pig mode=cold batch_size=3461613 scope=global  (engine log: /home/sem8/nosql_et/logs/run_32_pig.log)
+  batch 1: 3461613 records, 1 malformed, 30.7 s
+  Q1 Daily Traffic Summary: 295 rows, 23.6 s
+  Q2 Top Requested Resources: 20 rows, 96.4 s
+  Q3 Hourly Error Analysis: 1369 rows, 39.2 s
+run 32 finished: runtime 190.8 s, results stored in PostgreSQL

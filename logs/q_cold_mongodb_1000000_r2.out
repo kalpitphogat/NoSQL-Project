@@ -1,0 +1,10 @@
+input: 3461613 records in 2 file(s), manifest 5d32c4f26668, 4 batch(es) of up to 1000000
+run 42: pipeline=mongodb mode=cold batch_size=1000000 scope=global  (engine log: /home/sem8/nosql_et/logs/run_42_mongodb.log)
+  batch 1: 1000000 records, 0 malformed, 11.7 s
+  batch 2: 1000000 records, 1 malformed, 11.6 s
+  batch 3: 1000000 records, 0 malformed, 11.7 s
+  batch 4: 461613 records, 0 malformed, 5.4 s
+  Q1 Daily Traffic Summary: 295 rows, 0.9 s
+  Q2 Top Requested Resources: 20 rows, 9.8 s
+  Q3 Hourly Error Analysis: 1369 rows, 1.4 s
+run 42 finished: runtime 53.2 s, results stored in PostgreSQL

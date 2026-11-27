@@ -1,0 +1,7 @@
+input: 3461613 records in 2 file(s), manifest 5d32c4f26668, 7 batch(es) of up to 500000
+run 87: pipeline=mongodb mode=warm batch_size=500000 scope=global  (engine log: /home/sem8/nosql_et/logs/run_87_mongodb.log)
+  snapshot 12: 7 batches, 3461613 records, parser not invoked
+  Q1 Daily Traffic Summary: 295 rows, 0.9 s
+  Q2 Top Requested Resources: 20 rows, 9.6 s
+  Q3 Hourly Error Analysis: 1369 rows, 1.4 s
+run 87 finished: runtime 12.1 s, results stored in PostgreSQL
