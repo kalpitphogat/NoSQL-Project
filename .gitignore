@@ -4,6 +4,7 @@ pipelines/mapreduce/build/
 derby.log
 metastore_db/
 *.log
+!evidence/*.log
 pig_*.log
 
 # LaTeX build files

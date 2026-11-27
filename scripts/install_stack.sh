@@ -1,6 +1,7 @@
 #!/bin/bash
-# One-time, user-space installation of everything the tool needs besides Hadoop + JDK 8:
-#   Apache Pig 0.18.0, Apache Hive 3.1.3, MongoDB 7.0, PostgreSQL 16 (+ Python env with drivers).
+# One-time, user-space installation of everything the tool needs:
+#   JDK 8 (Temurin 8u422), Hadoop 3.3.6, Apache Pig 0.18.0, Apache Hive 3.1.3, MongoDB 7.0.14,
+#   PostgreSQL 16 (+ Python env with the pinned drivers of requirements.txt).
 # Nothing needs root. Re-running skips what is already installed.
 # Installation time is NOT part of any measured runtime.
 set -u
@@ -12,6 +13,20 @@ cd "$DL" || exit 1
 fetch() { # url file
   if [ ! -s "$2" ]; then echo "downloading $2"; curl -fL --retry 3 -o "$2.part" "$1" && mv "$2.part" "$2"; fi
 }
+
+# ---------------- JDK 8 (javac is needed to build the MapReduce jar) ----------------
+if [ ! -x "$OPT/jdk8/bin/javac" ]; then
+  fetch https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u422-b05/OpenJDK8U-jdk_x64_linux_hotspot_8u422b05.tar.gz jdk8.tar.gz
+  tar -xzf jdk8.tar.gz -C "$OPT" && ln -sfn "$(ls -d "$OPT"/jdk8u422-b05 | head -1)" "$OPT/jdk8"
+fi
+echo "JDK: $("$OPT/jdk8/bin/javac" -version 2>&1)"
+
+# ---------------- Hadoop ----------------
+if [ ! -x "$OPT/hadoop-3.3.6/bin/hadoop" ]; then
+  fetch https://archive.apache.org/dist/hadoop/common/hadoop-3.3.6/hadoop-3.3.6.tar.gz hadoop-3.3.6.tar.gz
+  tar -xzf hadoop-3.3.6.tar.gz -C "$OPT"
+fi
+echo "HADOOP: $(ls -d "$OPT"/hadoop-* 2>/dev/null)"
 
 # ---------------- Pig ----------------
 if [ ! -x "$OPT/pig/bin/pig" ]; then
@@ -43,7 +58,8 @@ echo "MONGO: $("$OPT/mongodb/bin/mongod" --version 2>/dev/null | head -1)"
 if [ ! -x "$ET_PYENV/bin/pg_ctl" ]; then
   CONDA="${CONDA_EXE:-$HOME/miniconda3/bin/conda}"
   "$CONDA" create -y -p "$ET_PYENV" --override-channels -c conda-forge \
-      python=3.11 postgresql=16 psycopg2 pymongo tabulate flask
+      python=3.11 postgresql=16 pip
+  "$ET_PYENV/bin/pip" install -q -r "$(dirname "${BASH_SOURCE[0]}")/../requirements.txt"
 fi
 echo "PG: $("$ET_PYENV/bin/postgres" --version 2>/dev/null)"
 echo "PY: $("$ET_PYENV/bin/python" --version 2>/dev/null)"

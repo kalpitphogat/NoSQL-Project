@@ -5,6 +5,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../conf/env.sh"
 mkdir -p "$ET_HOME/tmp" "$ET_HOME/logs" "$ET_HOME/hive/conf"
 
 # ---------------- Hadoop ----------------
+bash "$(dirname "${BASH_SOURCE[0]}")/setup_hadoop.sh" || exit 1
 for d in "hdfs namenode" "hdfs datanode" "yarn resourcemanager" "yarn nodemanager" "mapred historyserver"; do
   set -- $d; $1 --daemon start $2 2>&1 | grep -v "Running as process" || true
 done
